@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catch the Box Game — Admin Enhanced</title>
+
+  <style>
+body {
+  font-family: system-ui, sans-serif;
+  background: #f4f7fb;
+  margin: 0;
+  text-align: center;
+}
+
+h1 { margin: 20px 0 10px; }
+.sub { color: #555; margin-bottom: 20px; }
+
+.btn {
+  background: #0066ff;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn:hover { background: #004bcc; }
+
+.pill {
+  background: #eee;
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+
+.shop {
+  background: white;
+  margin: 20px auto;
+  padding: 20px;
+  width: min(1100px, 95vw);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+.shop.hidden { display: none; }
+
+.shop-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f0f0f0;
+  cursor: pointer;
+  border: none;
+  font-weight: 600;
+}
+.tab.active { background: #0066ff; color: white; }
+
+.shop-content { margin-top: 20px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.shop-card {
+  background: #fafafa;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: left;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  transition: 0.2s;
+}
+.shop-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+}
+
+.shop-card h3 { margin: 0 0 6px; }
+.shop-card p { color: #555; font-size: 14px; margin: 0 0 12px; }
+.shop-card button {
+  background: #0f62fe;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+.shop-card button:hover { background: #004bcc; }
+
+
+    :root{
+      --bg:#f5f7fb;--panel:#ffffff;--ink:#202531;--muted:#61708a;--accent:#0066ff;--accent-2:#0f62fe;--danger:#e03131;--ok:#0f9d58;--border:#d9dfeb;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      text-align:center;
+      background:var(--bg);
+      color:var(--ink);
+      margin:0; padding:0 0 80px;
+    }
+    h1{margin:18px 0 8px}
+    .sub{color:var(--muted); font-size:14px; margin-top:0}
+
+    /* Top controls */
+    .controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin:12px auto}
+    .btn{appearance:none; border:1px solid var(--border); background:var(--panel); color:var(--ink); padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600; box-shadow:0 1px 1px rgba(0,0,0,.04)}
+    .btn:hover{border-color:#c9d2e6}
+    .btn.primary{background:var(--accent); color:#fff; border-color:transparent}
+    .btn.primary:hover{background:var(--accent-2)}
+    .btn.danger{background:var(--danger); color:#fff; border-color:transparent}
+    .pill{display:inline-block; background:#e8f0fe; color:#174ea6; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700}
+
+    #game-area{
+      position:relative; width:min(1100px,96vw); height:420px; background:#e7ecf6; margin:16px auto; border:2px solid var(--border); border-radius:14px; overflow:hidden; user-select:none;
+    }
+    .box{position:absolute; width:50px; height:50px; background:#ef4444; cursor:pointer; display:none; transition:transform .15s ease, left .3s ease, top .3s ease, background .3s ease, opacity .3s ease; border-radius:8px}
+
+    #shop{display:none; margin:14px auto 24px; padding:14px; background:var(--panel); width:min(1100px,96vw); border:2px solid var(--border); border-radius:14px; text-align:left}
+    #shop h2{margin:8px 0 12px; text-align:center}
+    .shop-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px}
+    .shop-btn{padding:10px 12px; font-size:14px; border:1px solid var(--border); background:#fff; border-radius:10px; cursor:pointer}
+    .shop-btn:hover{background:#f6f9ff}
+
+    #mode-select{margin:12px auto; width:min(1100px,96vw); background:var(--panel); border:2px solid var(--border); border-radius:14px; padding:14px; text-align:center; font-weight:700}
+
+    /* Leaderboard */
+    #leaderboard{margin:20px auto 60px; width:min(1100px,96vw); border-collapse:collapse; background:var(--panel); border:2px solid var(--border); border-radius:12px; overflow:hidden}
+    #leaderboard th,#leaderboard td{padding:10px; border-bottom:1px solid var(--border)}
+    #leaderboard th{background:#0f172a; color:#fff; text-align:left}
+    #leaderboard td:nth-child(1){text-align:center; width:64px}
+    #leaderboard td:nth-child(3){font-weight:700}
+
+    /* Admin panel */
+    #admin-fab{position:fixed; bottom:16px; right:16px; z-index:9999}
+    #admin-fab .btn{border-radius:999px; padding:12px 16px; box-shadow:0 6px 16px rgba(0,0,0,.15)}
+
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(8,15,30,.45); z-index:10000}
+    .modal.show{display:grid}
+    .panel{width:min(980px,96vw); max-height:86vh; overflow:auto; background:var(--panel); border-radius:16px; border:2px solid var(--border); box-shadow:0 30px 80px rgba(3,10,18,.35)}
+    .panel header{display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border)}
+    .panel header h3{margin:0}
+    .panel .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; padding:14px}
+    .cmd{padding:12px; text-align:left}
+    .cmd small{display:block; color:var(--muted)}
+
+    .inline-stats{display:flex; gap:12px; align-items:center; justify-content:center}
+    .stat{padding:6px 10px; background:#fff; border:1px solid var(--border); border-radius:10px; font-size:12px}
+  </style>
+</head>
+<body>
+  <h1>🎯 Catch the Box Game</h1>
+  <p class="sub">Arcade clicker with upgrades, leaderboard and a full admin control panel</p>
+
+  <div id="mode-select">
+    <p>How should the box move?</p>
+    <button id="mode-auto" class="btn">Yes, auto-move</button>
+    <button id="mode-click" class="btn">No, move only on click</button>
+  </div>
+
+  <div class="controls">
+    <button id="start-btn" class="btn primary" disabled>Start Game</button>
+    <button id="toggle-shop-btn" class="btn">🛒 Toggle Shop</button>
+    <span id="score" class="pill">Score: 0</span>
+    <span id="tokens" class="pill">Tokens: 0</span>
+  </div>
+
+  <div id="game-area">
+    <div id="box" class="box"></div>
+  </div>
+  <div id="shop">
+    <h2>🛒 Shop Upgrades</h2>
+
+    <button class="shop-btn" onclick="buyUpgrade('boxSize')">Increase Box Size — 10 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('smallerBox')">Smaller Box — 10 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('extraTokens')">Extra Tokens per Catch — 20 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('doublePoints')">Double Points — 20 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('scoreMultiplier')">Score Multiplier x3 — 50 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('tokenDoubler')">Token Doubler — 40 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('megaCatch')">Mega Catch — 200 Tokens</button>
+  </div>
+
+  <!-- 2. Power-Ups -->
+  <h3>⚡ Power-Ups</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('freezeTime')">Freeze Time (5s) — 30 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('timeFreezePlus')">Time Freeze+ (10s) — 70 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('autoCatch')">Auto Catch — 45 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('magnetBox')">Magnet Box — 30 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('luckyCatch')">Lucky Catch — 50 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('criticalCatch')">Critical Catch — 120 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('chainCombo')">Chain Combo — 100 Tokens</button>
+  </div>
+
+  <!-- 3. Time & Flow -->
+  <h3>⏳ Time & Flow</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('extraTime')">Extra Time +15s — 25 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('timeExtension2')">Time Extension +5s per catch — 25 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('slowTime')">Slow Time — 35 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('slowMoWorld')">Slow-Motion World — 85 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('plus30s')">+30 Seconds — 100 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('doubleTimeExt')">Double Time Extension — 160 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('godMode')">God Mode — 999 Tokens</button>
+  </div>
+
+  <!-- 4. Movement & Speed -->
+  <h3>🏃 Movement & Speed</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('boxSpeed')">Increase Box Speed — 15 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('instantMoveMiss')">Instant Move on Miss — 25 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('boxTeleport')">Box Teleport — 75 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('reverseControls')">Reverse Controls — 20 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('reverseGravity')">Reverse Gravity — 300 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('teleportAnywhere')">Teleport Anywhere — 400 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('infiniteMode')">Infinite Mode — 500 Tokens</button>
+  </div>
+
+  <!-- 5. Box Editor -->
+  <h3>🎨 Box Editor</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('customBoxSize')">Custom Box Size — 120 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('customSpeed')">Custom Speed — 120 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('boxSkins')">Box Skins Variety — 150 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('pixelBox')">Pixel Box Skin — 40 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('neonGlow')">Neon Glow — 50 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('rainbowBox')">Rainbow Box — 60 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('shadowAura')">Shadow Aura — 70 Tokens</button>
+  </div>
+
+  <!-- 6. Economy & Tokens -->
+  <h3>💰 Economy</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('bankInterest')">Bank Interest — 200 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('tokenMagnet')">Token Magnet — 180 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('passiveIncome')">Passive Income — 250 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('luckySpin')">Lucky Spin Unlock — 300 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('dailyBonus')">Daily Bonus — 100 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('tokenJackpot')">Token Jackpot — 80 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('suddenBonus')">Sudden Bonus Box — 95 Tokens</button>
+  </div>
+
+  <!-- 7. Elemental Boxes -->
+  <h3>🔥❄️⚡ Elemental Boxes</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('fireBox')">Fire Box — 220 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('iceBox')">Ice Box — 230 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('electricBox')">Electric Box — 240 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('explodingBox')">Exploding Box — 35 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('chainLightning')">Chain Lightning — 260 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('bigBang')">Big Bang — 320 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('ghostCatcher')">Ghost Catcher — 350 Tokens</button>
+  </div>
+
+  <!-- 8. Fun / Challenge -->
+  <h3>🎭 Fun & Challenges</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('suddenDeath')">Sudden Death — 50 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('shrinkingBox')">Shrinking Box — 25 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('miniBoxes')">Mini Boxes — 110 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('invisibilityChallenge')">Invisibility Challenge — 280 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('hardcoreMode')">Hardcore Mode — 300 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('deathImmunity')">Sudden Death Immunity — 140 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('replayMode')">Replay Mode — 220 Tokens</button>
+  </div>
+
+  <!-- 9. Audio FX -->
+  <h3>🎵 Audio FX</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('victorySound')">Victory Sound — 60 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('musicSwitcher')">Music Switcher — 70 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('boxVoice')">Box Voice — 90 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('explosionSounds')">Explosion Sounds — 100 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('tokenJingle')">Token Jingle — 80 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('silentBox')">Silent Box — 10 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('saveLoadouts')">Save Loadouts — 200 Tokens</button>
+  </div>
+
+  <!-- 10. Cosmetics -->
+  <h3>💎 Cosmetics</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('rainbowTrail')">Rainbow Trail — 30 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('boxShadow')">Box Shadow — 10 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('colorCycle')">Color Cycle — 15 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('boxTrailPlus')">Box Trail+ — 80 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('explosionEffect')">Explosion Effect — 90 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('transparentGhost')">Transparent Ghost Box — 60 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('goldenBox')">Golden Box — 200 Tokens</button>
+  </div>
+
+  <!-- 11. Skins & Themes -->
+  <h3>🎨 Skins & Themes</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('holidayTheme')">Holiday Theme — 150 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('darkMode')">Dark Mode Skin — 90 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('galaxySkin')">Galaxy Skin — 180 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('cyberBox')">Cyberpunk Box — 160 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('forestSkin')">Forest Theme — 120 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('waterSkin')">Water Theme — 100 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('retroSkin')">Retro Pixel Skin — 140 Tokens</button>
+  </div>
+
+  <!-- 12. Score Boosters -->
+  <h3>📈 Score Boosters</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('triplePoints')">Triple Points — 60 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('comboMultiplier')">Combo Multiplier — 80 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('superStreak')">Super Streak — 90 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('ultraCatch')">Ultra Catch — 150 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('bonusRound')">Bonus Round — 200 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('chainMaster')">Chain Master — 220 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('scoreJackpot')">Score Jackpot — 250 Tokens</button>
+  </div>
+
+  <!-- 13. Prestige -->
+  <h3>🌟 Prestige</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('prestigeMode')">Prestige Mode — 500 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('prestigeTokens')">Prestige Token Multiplier — 600 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('legacySkin')">Legacy Skin — 450 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('eternalBox')">Eternal Box — 800 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('divineGlow')">Divine Glow — 700 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('immortalAura')">Immortal Aura — 1000 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('rebirth')">Rebirth Unlock — 1500 Tokens</button>
+  </div>
+
+  <!-- 14. Special Events -->
+  <h3>🎉 Special Events</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('festivalMode')">Festival Mode — 200 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('eventBox')">Event Box Skin — 250 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('tokenRain')">Token Rain — 300 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('timeStorm')">Time Storm — 350 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('superEvent')">Super Event Unlock — 400 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('jackpotEvent')">Jackpot Event — 450 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('limitedEdition')">Limited Edition Skin — 500 Tokens</button>
+  </div>
+
+  <!-- 15. Misc / Bonus -->
+  <h3>🎁 Misc / Bonus</h3>
+  <div class="shop-grid">
+    <button class="shop-btn" onclick="buyUpgrade('extraLife')">Extra Life — 150 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('lifeSaver')">Life Saver — 200 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('guardianAngel')">Guardian Angel — 300 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('timeGuardian')">Time Guardian — 400 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('boxProtector')">Box Protector — 500 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('unstoppable')">Unstoppable Mode — 600 Tokens</button>
+    <button class="shop-btn" onclick="buyUpgrade('invincibility')">Invincibility — 800 Tokens</button>
+  </div>
+</div>
+
+
+  
+
+  <h2>🏆 Leaderboard</h2>
+  <table id="leaderboard">
+    <thead>
+      <tr><th>Rank</th><th>Player</th><th>Score</th><th>Time</th><th>Duration</th></tr>
+    </thead>
+    <tbody id="leaderboard-body"></tbody>
+  </table>
+
+  <audio id="bg-music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2021/10/04/audio_4bf09ac44d.mp3?filename=relaxing-background-music-11253.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Admin Floating Button -->
+  <div id="admin-fab"><button class="btn danger" id="open-admin">Admin</button></div>
+
+  <!-- Admin Modal Panel -->
+  <div id="admin-modal" class="modal" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <header>
+        <h3 id="admin-title">🛠️ Admin Control Panel</h3>
+        <div>
+          <span id="admin-stats" class="stat">Tokens: 0</span>
+          <button class="btn" id="close-admin">Close</button>
+        </div>
+      </header>
+      <div class="grid">
+        <!-- 1–17 commands as buttons -->
+        <button class="btn cmd" data-cmd="1">1) Reset Tokens<small>Set tokens to 0</small></button>
+        <button class="btn cmd" data-cmd="2">2) Add Tokens<small>Increase current tokens</small></button>
+        <button class="btn cmd" data-cmd="3">3) Clear Leaderboard<small>Delete saved top scores</small></button>
+        <button class="btn cmd" data-cmd="4">4) Gift Tokens to Player<small>Store gift for a player</small></button>
+        <button class="btn cmd" data-cmd="5">5) Reset All Upgrades<small>Clear purchased items</small></button>
+        <button class="btn cmd" data-cmd="6">6) Reset Everything<small>Wipe tokens, upgrades, leaderboard</small></button>
+        <button class="btn cmd" data-cmd="7">7) Set Score for Player<small>Add custom score row</small></button>
+        <button class="btn cmd" data-cmd="8">8) Give All Upgrades<small>Unlocks all upgrades</small></button>
+        <button class="btn cmd" data-cmd="9">9) Remove Specific Upgrade<small>Type key to delete</small></button>
+        <button class="btn cmd" data-cmd="10">10) Max Tokens<small>Set 9,999</small></button>
+        <button class="btn cmd" data-cmd="11">11) Set Game Time<small>Default seconds</small></button>
+        <button class="btn cmd" data-cmd="12">12) Toggle Music<small>Pause/Resume</small></button>
+        <button class="btn cmd" data-cmd="13">13) Force Game Over<small>End current round</small></button>
+        <button class="btn cmd" data-cmd="14">14) Replay Last Game<small>Start again</small></button>
+        <button class="btn cmd" data-cmd="15">15) Export Leaderboard<small>Shows JSON</small></button>
+        <button class="btn cmd" data-cmd="16">16) Import Leaderboard<small>Paste JSON</small></button>
+        <button class="btn cmd" data-cmd="17">17) Enable God Mode<small>Infinite time + auto-catch</small></button>
+     
+<button class="btn cmd" data-cmd="51">Ban Player</button>
+<button class="btn cmd" data-cmd="52">Unban Player</button>
+<button class="btn cmd" data-cmd="53">Ban Everyone</button>
+<button class="btn cmd" data-cmd="54">Clear All Bans</button>
+<button class="btn cmd" data-cmd="55">Shadow Ban</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  
+
+    // ===== Core Elements =====
+    const gameArea = document.getElementById('game-area');
+    const box = document.getElementById('box');
+    const startBtn = document.getElementById('start-btn');
+    const toggleShopBtn = document.getElementById('toggle-shop-btn');
+    const shopDiv = document.getElementById('shop');
+    const scoreDisplay = document.getElementById('score');
+    const tokenDisplay = document.getElementById('tokens');
+    const leaderboardBody = document.getElementById('leaderboard-body');
+    const modeSelect = document.getElementById('mode-select');
+    const modeAutoBtn = document.getElementById('mode-auto');
+    const modeClickBtn = document.getElementById('mode-click');
+    const bgMusic = document.getElementById('bg-music');
+
+    // Admin UI elements
+    const adminModal = document.getElementById('admin-modal');
+    const openAdminBtn = document.getElementById('open-admin');
+    const closeAdminBtn = document.getElementById('close-admin');
+    const adminStats = document.getElementById('admin-stats');
+
+    // ===== Game State =====
+    let score = 0,
+        tokens = parseInt(localStorage.getItem('tokens') || '0'),
+        upgrades = JSON.parse(localStorage.getItem('upgrades') || '{}');
+
+    let gameStarted = false,
+        gameTime = 30,
+        timer,
+        startTime,
+        freezeTimeRemaining = 0,
+        colorCycleInterval,
+        multiBoxes = [],
+        boxMoveInterval,
+        currentBoxSpeed = 400,
+        scoreMultiplier = 1,
+        slowTimeFactor = 1,
+        autoCatchInterval,
+        rainbowTrailColors = ['red','orange','yellow','green','blue','indigo','violet'],
+        rainbowIndex = 0,
+        playerChoseAutoMove = null,
+        currentPlayerName = localStorage.getItem('lastPlayer') || '';
+
+    // ===== Init =====
+    updateTokenDisplay();
+    renderLeaderboard();
+
+    // Mode select handlers
+    modeAutoBtn.onclick = () => { playerChoseAutoMove = true; modeSelect.style.display = 'none'; startBtn.disabled = false; };
+    modeClickBtn.onclick = () => { playerChoseAutoMove = false; modeSelect.style.display = 'none'; startBtn.disabled = false; };
+
+    toggleShopBtn.onclick = () => { shopDiv.style.display = shopDiv.style.display === 'block' ? 'none' : 'block'; };
+
+    // Ask duration helper
+    function askGameDuration() {
+      const unit = prompt("Play in seconds or minutes? (s/m)", "s");
+      if (!unit) return null;
+      const type = unit.toLowerCase();
+      if (type !== 's' && type !== 'm') { alert("Enter 's' or 'm'"); return null; }
+      const amount = parseInt(prompt(`Enter number of ${type==='s'?'seconds':'minutes'}:`));
+      if (isNaN(amount) || amount <= 0) { alert("Invalid number"); return null; }
+      return type === 'm' ? amount * 60 : amount;
+    }
+
+    // ===== Start Game =====
+    startBtn.onclick = () => {
+      if (gameStarted) return;
+      if (playerChoseAutoMove === null) { alert("Please choose a mode first!"); return; }
+
+      // Prompt player name at start (so gifts can apply)
+      const name = prompt('Enter your player name:', currentPlayerName || 'Player');
+      if (!name) return;
+      currentPlayerName = name.trim();
+      localStorage.setItem('lastPlayer', currentPlayerName);
+
+      // Apply gifted tokens for this player
+      const gifted = JSON.parse(localStorage.getItem('giftedTokens') || '{}');
+      if (gifted[currentPlayerName]) {
+        const add = gifted[currentPlayerName];
+        tokens += add;
+        delete gifted[currentPlayerName];
+        localStorage.setItem('giftedTokens', JSON.stringify(gifted));
+        updateTokenDisplay();
+        alert(`🎁 ${add} gifted tokens added to ${currentPlayerName}!`);
+      }
+
+      const dur = askGameDuration();
+      if (!dur) return;
+
+      gameTime = dur + (upgrades.extraTime || 0)*15;
+      score = 0;
+      gameStarted = true;
+      startTime = Date.now();
+      freezeTimeRemaining = 0;
+      scoreMultiplier = upgrades.scoreMultiplier ? 3 : (upgrades.doublePoints ? 2 : 1);
+      slowTimeFactor = upgrades.slowTime ? 0.5 : 1;
+      if (upgrades.godMode) slowTimeFactor = 0; // Infinite time
+      scoreDisplay.textContent = `Score: ${score}`;
+
+      box.style.display = 'block';
+      clearMultiBoxes();
+      if (upgrades.multiBox) createMultiBoxes(2); else multiBoxes = [];
+
+      currentBoxSpeed = 400; if (upgrades.boxSpeed) currentBoxSpeed = 200;
+
+      if (playerChoseAutoMove) moveBoxes(); else placeBoxesRandom();
+
+      // Timer loop
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (freezeTimeRemaining > 0) { freezeTimeRemaining -= 0.1; return; }
+        const elapsed = (Date.now() - startTime) / 1000 * slowTimeFactor;
+        if (elapsed >= gameTime) endGame();
+      }, 100);
+
+      if (upgrades.colorCycle) startColorCycle();
+      if (upgrades.autoCatch || upgrades.godMode) startAutoCatch();
+
+      // Play background music
+      try { bgMusic.currentTime = 0; bgMusic.volume = 0.15; bgMusic.play(); } catch {}
+    };
+
+    // ===== Helpers =====
+    function clearMultiBoxes(){ multiBoxes.forEach(b => gameArea.removeChild(b)); multiBoxes = []; }
+
+    function createMultiBoxes(n){
+      for (let i=0;i<n-1;i++){
+        const newBox = document.createElement('div');
+        newBox.classList.add('box');
+        newBox.style.display = 'block';
+        newBox.onclick = () => boxClicked(newBox);
+        gameArea.appendChild(newBox);
+        multiBoxes.push(newBox);
+      }
+    }
+
+    function baseSize(){ return (upgrades.smallerBox ? 30 : 50) + (upgrades.boxSize || 0)*10; }
+
+    function styleBox(b){
+      const size = baseSize();
+      b.style.width = b.style.height = size + 'px';
+      if (upgrades.colorCycle){ b.style.background = rainbowTrailColors[rainbowIndex % rainbowTrailColors.length]; rainbowIndex++; }
+      else { b.style.background = '#ef4444'; }
+      b.style.borderRadius = upgrades.circleShape ? '50%' : '8px';
+      b.style.opacity = upgrades.transparency ? '0.55' : '1';
+      b.style.boxShadow = upgrades.boxShadow ? '0 8px 18px rgba(17,24,39,.25)' : 'none';
+    }
+
+    function randomPlace(b){
+      const size = parseFloat(b.style.width) || baseSize();
+      b.style.left = Math.random() * (gameArea.clientWidth - size) + 'px';
+      b.style.top  = Math.random() * (gameArea.clientHeight - size) + 'px';
+    }
+
+    function placeBoxesRandom(){
+      [box,...multiBoxes].forEach(b=>{ styleBox(b); randomPlace(b); });
+    }
+
+    function moveBoxes(){
+      if (!gameStarted) return;
+      [box,...multiBoxes].forEach(b=>{ styleBox(b); randomPlace(b); });
+      clearInterval(boxMoveInterval);
+      boxMoveInterval = setInterval(()=>{
+        if (freezeTimeRemaining > 0) return;
+        if (!gameStarted) return clearInterval(boxMoveInterval);
+        [box,...multiBoxes].forEach(b=>{ styleBox(b); randomPlace(b); });
+      }, currentBoxSpeed * (slowTimeFactor || 1));
+    }
+
+    function boxClicked(targetBox = box){
+      if (!gameStarted || freezeTimeRemaining > 0) return;
+
+      // Score & tokens
+      let tokenGain = 1 + (upgrades.extraTokens || 0);
+      if (upgrades.tokenDoubler) tokenGain *= 2;
+      if (upgrades.luckyCatch && Math.random() < 0.1) tokenGain += 10;
+      tokens += tokenGain;
+      score += 1 * scoreMultiplier;
+
+      scoreDisplay.textContent = `Score: ${score}`;
+      updateTokenDisplay();
+
+      if (upgrades.freezeTime) freezeTimeRemaining = 5;
+      if (upgrades.timeExtension2) gameTime += 5;
+
+      if (upgrades.suddenDeath && Math.random() < 0.05){ alert('☠️ Sudden Death!'); endGame(); return; }
+
+      // Behavior after catch
+      if (!playerChoseAutoMove) placeBoxesRandom(); else moveBoxes();
+    }
+
+    box.onclick = () => boxClicked();
+
+    // Miss click handler for instantMoveMiss
+    gameArea.addEventListener('click', (e)=>{
+      const target = e.target;
+      if (target.classList.contains('box')) return; // handled in boxClicked
+      if (upgrades.instantMoveMiss){
+        if (playerChoseAutoMove) moveBoxes(); else placeBoxesRandom();
+      }
+    });
+
+    function updateTokenDisplay(){ tokenDisplay.textContent = `Tokens: ${tokens}`; localStorage.setItem('tokens', String(tokens)); updateAdminStats(); }
+
+    function buyUpgrade(name){
+      // Price & one-time nature modeled as in original
+      const prices = {
+        boxSize:10,doublePoints:20,extraTime:25,slowMovement:15,boxSpeed:15,freezeTime:30,extraTokens:20,transparency:10,multiBox:40,colorCycle:15,smallerBox:10,boxShadow:10,luckyCatch:50,slowTime:35,scoreMultiplier:50,instantMoveMiss:25,rainbowTrail:30,tokenDoubler:40,shrinkingBox:25,explodingBox:35,silentBox:10,autoCatch:45,magnetBox:30,reverseControls:20,timeExtension2:25,suddenDeath:50
+      };
+      const keyMap = {slowMovement:'slowTime'}; // alias
+      const key = keyMap[name] || name;
+      if ((upgrades[key]) || tokens < (prices[name]||0)) { alert('Not enough tokens or already bought!'); return; }
+      tokens -= prices[name];
+      upgrades[key] = key === 'boxSize' || key === 'extraTime' || key === 'extraTokens' ? 1 : true;
+      localStorage.setItem('upgrades', JSON.stringify(upgrades));
+      updateTokenDisplay();
+      alert(`Upgrade '${name}' bought!`);
+    }
+
+    function endGame(){
+      clearInterval(timer); clearInterval(boxMoveInterval); clearInterval(colorCycleInterval); clearInterval(autoCatchInterval);
+      gameStarted = false; box.style.display = 'none'; clearMultiBoxes();
+      try { bgMusic.pause(); } catch{}
+
+      const name = currentPlayerName || prompt('Game Over! Enter your name for leaderboard:', 'Player');
+      if (name) saveLeaderboardEntry(name, score, startTime, (Date.now()-startTime)/1000);
+      renderLeaderboard(); startBtn.disabled = false;
+    }
+
+    function saveLeaderboardEntry(name, score, startTimestamp, duration){
+      let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+      leaderboard.push({ name, score, time:new Date(startTimestamp).toLocaleString(), duration: duration.toFixed(1) });
+      leaderboard.sort((a,b)=> b.score - a.score);
+      if (leaderboard.length > 10) leaderboard = leaderboard.slice(0,10);
+      localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+    }
+
+    function renderLeaderboard(){
+      let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+      leaderboardBody.innerHTML = '';
+      leaderboard.forEach((entry,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td><td>${entry.name}</td><td>${entry.score}</td><td>${entry.time}</td><td>${entry.duration}s</td>`;
+        leaderboardBody.appendChild(tr);
+      });
+    }
+
+    function startColorCycle(){
+      if (colorCycleInterval) clearInterval(colorCycleInterval);
+      colorCycleInterval = setInterval(()=>{
+        if (!gameStarted) { clearInterval(colorCycleInterval); return; }
+        rainbowIndex++;
+        [box,...multiBoxes].forEach(b=>{ b.style.background = rainbowTrailColors[rainbowIndex % rainbowTrailColors.length]; });
+      }, 500);
+    }
+
+    function startAutoCatch(){
+      if (autoCatchInterval) clearInterval(autoCatchInterval);
+      autoCatchInterval = setInterval(()=>{
+        if (!gameStarted) return clearInterval(autoCatchInterval);
+        const all = [box,...multiBoxes].filter(b=> b.style.display !== 'none');
+        if (!all.length) return; const idx = Math.floor(Math.random()*all.length);
+        boxClicked(all[idx]);
+      }, 1200);
+    }
+
+    // ===== Optional: Magnet effect (subtle) =====
+    gameArea.addEventListener('mousemove', (e)=>{
+      if (!upgrades.magnetBox) return;
+      const rect = gameArea.getBoundingClientRect();
+      const cx = e.clientX - rect.left; const cy = e.clientY - rect.top;
+      [box,...multiBoxes].forEach(b=>{
+        const size = parseFloat(b.style.width)||baseSize();
+        const bx = parseFloat(b.style.left)||0; const by = parseFloat(b.style.top)||0;
+        const nx = bx + (cx - (bx+size/2))*0.02; // small attraction
+        const ny = by + (cy - (by+size/2))*0.02;
+        b.style.left = Math.max(0, Math.min(gameArea.clientWidth - size, nx)) + 'px';
+        b.style.top  = Math.max(0, Math.min(gameArea.clientHeight - size, ny)) + 'px';
+      });
+    });
+
+    // ===== Admin System =====
+    const ADMIN_PASSWORD = 'MY FIRST GAME';
+    function isAdmin(){ const pass = prompt('Enter admin password:'); return pass === ADMIN_PASSWORD; }
+function tryAdminLogin(){
+
+  }
+
+
+   
+
+    // Open/Close modal
+    openAdminBtn.onclick = ()=>{ if (!isAdmin()) return alert('Access denied'); adminModal.classList.add('show'); updateAdminStats(); };
+    closeAdminBtn.onclick = ()=> adminModal.classList.remove('show');
+    adminModal.addEventListener('click', (e)=>{ if (e.target === adminModal) adminModal.classList.remove('show'); });
+
+    function updateAdminStats(){ adminStats.textContent = `Tokens: ${tokens}`; }
+
+    // Command handler
+    document.querySelectorAll('.cmd').forEach(btn=> btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-cmd');
+      adminCommands(id);
+    }));
+
+// Shadow ban (scores don’t save)
+let shadowBanned = false;
+
+    function adminCommands(command){
+      switch(String(command)){
+        case '1': // Reset tokens
+          tokens = 0; localStorage.setItem('tokens', tokens); updateTokenDisplay(); alert('Tokens reset to 0'); break;
+
+        case '2': { // Add tokens
+          const add = parseInt(prompt('How many tokens to add?'),10);
+          if (!isNaN(add)){ tokens += add; localStorage.setItem('tokens', tokens); updateTokenDisplay(); alert(`${add} tokens added`); }
+          break; }
+
+        case '3': // Clear leaderboard
+          localStorage.removeItem('leaderboard'); renderLeaderboard(); alert('Leaderboard cleared'); break;
+
+        case '4': { // Gift tokens to player
+          const playerName = prompt('Enter player name to gift tokens:');
+          const gift = parseInt(prompt('How many tokens to gift?'),10);
+          if (playerName && !isNaN(gift)){
+            let gifted = JSON.parse(localStorage.getItem('giftedTokens') || '{}');
+            gifted[playerName] = (gifted[playerName] || 0) + gift;
+            localStorage.setItem('giftedTokens', JSON.stringify(gifted));
+            alert(`${gift} tokens gifted to ${playerName}`);
+          }
+          break; }
+
+        case '5': // Reset all upgrades
+          upgrades = {}; localStorage.setItem('upgrades', JSON.stringify(upgrades)); alert('All upgrades have been reset!'); break;
+
+        case '6': // Reset everything
+          tokens = 0; upgrades = {}; localStorage.removeItem('leaderboard'); localStorage.removeItem('giftedTokens'); localStorage.setItem('tokens', tokens); localStorage.setItem('upgrades', JSON.stringify(upgrades)); updateTokenDisplay(); renderLeaderboard(); alert('Everything has been reset!'); break;
+
+        case '7': { // Set score for player
+          const name = prompt('Enter player name:');
+          const newScore = parseInt(prompt('Enter score:'),10);
+          if (name && !isNaN(newScore)){
+            let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            leaderboard.push({ name, score:newScore, time:new Date().toLocaleString(), duration:'Admin Set' });
+            leaderboard.sort((a,b)=> b.score - a.score);
+            if (leaderboard.length > 10) leaderboard = leaderboard.slice(0,10);
+            localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+            renderLeaderboard(); alert(`Score set for ${name}`);
+          }
+          break; }
+
+        case '8': // Give all upgrades
+          upgrades = { boxSize:1,doublePoints:true,extraTime:1,slowTime:true,boxSpeed:true,freezeTime:true,extraTokens:1,transparency:true,multiBox:true,colorCycle:true,smallerBox:true,boxShadow:true,luckyCatch:true,scoreMultiplier:true,instantMoveMiss:true,rainbowTrail:true,tokenDoubler:true,shrinkingBox:true,explodingBox:true,silentBox:true,autoCatch:true,magnetBox:true,reverseControls:true,timeExtension2:true,suddenDeath:true };
+          localStorage.setItem('upgrades', JSON.stringify(upgrades)); alert('All upgrades unlocked!'); break;
+
+        case '9': { // Remove specific upgrade
+          const remove = prompt('Enter upgrade key to remove:');
+          if (remove && upgrades[remove]){ delete upgrades[remove]; localStorage.setItem('upgrades', JSON.stringify(upgrades)); alert(`Upgrade '${remove}' removed`); }
+          else alert('Upgrade not found');
+          break; }
+
+        case '10': // Max tokens
+          tokens = 9999; localStorage.setItem('tokens', tokens); updateTokenDisplay(); alert('Tokens set to 9,999'); break;
+
+        case '11': { // Set game time
+          const newTime = parseInt(prompt('Enter default game time (seconds):'),10);
+          if (!isNaN(newTime) && newTime > 0){ gameTime = newTime; alert(`Game time set to ${newTime} seconds (applies to next game)`); }
+          break; }
+
+        case '12': // Toggle music
+          if (!bgMusic.paused){ bgMusic.pause(); alert('Music paused'); } else { try{ bgMusic.play(); alert('Music resumed'); }catch{} }
+          break;
+
+        case '13': // Force game over
+          if (gameStarted){ endGame(); alert('Game forcibly ended'); } else { alert('No game running'); }
+          break;
+
+        case '14': // Replay last game
+          if (startTime){ startBtn.click(); alert('Replaying last game'); } else { alert('No previous game to replay'); }
+          break;
+
+        case '15': { // Export leaderboard
+          const lb = localStorage.getItem('leaderboard') || '[]';
+          alert('Copy this leaderboard JSON:\n' + lb);
+          break; }
+
+        case '16': { // Import leaderboard
+          let imported = prompt('Paste leaderboard JSON:');
+          try { const parsed = JSON.parse(imported); if (Array.isArray(parsed)) { localStorage.setItem('leaderboard', imported); renderLeaderboard(); alert('Leaderboard imported'); } else { alert('JSON must be an array'); } }
+          catch { alert('Invalid JSON'); }
+          break; }
+
+        case '17': // God mode
+          upgrades.godMode = true; localStorage.setItem('upgrades', JSON.stringify(upgrades)); alert('God Mode enabled (infinite time + auto-catch)'); break;
+
+        default:
+          alert('Invalid command');
+      }
+      updateAdminStats();
+    }
+
+
+
+
+  </script>
+</body>
+</html>
